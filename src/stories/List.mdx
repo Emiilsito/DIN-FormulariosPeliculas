@@ -1,0 +1,29 @@
+import { Meta, Primary, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as ListStories from './List.stories';
+import List from '../components/List';
+
+<Meta of={ListStories} />
+
+# Tarjeta de interprete (`<List />`)
+
+## Description
+List renders a collection of items and lets you customize each item's presentation via a `renderItem` function. Supports loading state and a message when the list is empty. Works in controlled or uncontrolled selection modes.
+
+<Primary />
+
+## Main props (Tabla de propiedades)
+
+<Controls />
+
+## Ejemplos de stories
+
+
+## Estado destacado
+<Story of={ListStories.Destacado} />
+
+## Estado descripcion larga
+<Story of={ListStories.LargaDescripcion} />
+
+## Estado sin foto
+<Story of={ListStories.SinFoto} />
+
