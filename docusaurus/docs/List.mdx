@@ -1,0 +1,61 @@
+---
+id: List
+title: Tarjeta de Interprete (<List />)
+---
+
+import List from '../components/List';
+
+
+
+## Description
+List renders a collection of items and lets you customize each item's presentation via a `renderItem` function. Supports loading state and a message when the list is empty. Works in controlled or uncontrolled selection modes.
+
+## Default
+
+<List
+ nombre="Leonardo Sbaraglia"
+ esNota10={false}
+ foto="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Leonardo_Sbaraglia_en_la_presentaci%C3%B3n_de_la_segunda_temporada_de_%E2%80%9C99%2C99%25._La_ciencia_de_las_Abuelas%E2%80%9D_%2816670703837%29_%28cropped%29.jpg/330px-Leonardo_Sbaraglia_en_la_presentaci%C3%B3n_de_la_segunda_temporada_de_%E2%80%9C99%2C99%25._La_ciencia_de_las_Abuelas%E2%80%9D_%2816670703837%29_%28cropped%29.jpg"
+>
+Leonardo Sbaraglia es un actor argentino que protagoniza 'Concursante' como Martín Circo Martín.
+</List>
+
+---
+
+## Ejemplos
+
+---
+
+## Estado destacado
+
+<List
+ nombre="Leonardo Sbaraglia"
+ esNota10={true}
+ foto="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Leonardo_Sbaraglia_en_la_presentaci%C3%B3n_de_la_segunda_temporada_de_%E2%80%9C99%2C99%25._La_ciencia_de_las_Abuelas%E2%80%9D_%2816670703837%29_%28cropped%29.jpg/330px-Leonardo_Sbaraglia_en_la_presentaci%C3%B3n_de_la_segunda_temporada_de_%E2%80%9C99%2C99%25._La_ciencia_de_las_Abuelas%E2%80%9D_%2816670703837%29_%28cropped%29.jpg"
+>
+Leonardo Sbaraglia es un actor argentino que protagoniza 'Concursante' como Martín Circo Martín.
+</List>
+
+---
+
+## Estado descripcion larga
+<List
+ nombre="Leonardo Sbaraglia"
+ esNota10={false}
+ foto="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Leonardo_Sbaraglia_en_la_presentaci%C3%B3n_de_la_segunda_temporada_de_%E2%80%9C99%2C99%25._La_ciencia_de_las_Abuelas%E2%80%9D_%2816670703837%29_%28cropped%29.jpg/330px-Leonardo_Sbaraglia_en_la_presentaci%C3%B3n_de_la_segunda_temporada_de_%E2%80%9C99%2C99%25._La_ciencia_de_las_Abuelas%E2%80%9D_%2816670703837%29_%28cropped%29.jpg"
+>
+Esta es una descripción más larga que permite ver cómo se comporta el componente cuando el contenido ocupa varias líneas. Contiene detalles, años de carrera y créditos importantes.
+</List>
+
+---
+
+## Estado sin foto
+<List
+ nombre="Leonardo Sbaraglia"
+ esNota10={true}
+ foto=""
+>
+Leonardo Sbaraglia es un actor argentino que protagoniza 'Concursante' como Martín Circo Martín.
+</List>
+
+---
