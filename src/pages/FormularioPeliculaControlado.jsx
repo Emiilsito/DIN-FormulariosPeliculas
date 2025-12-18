@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import React, { useState } from 'react';
 
 /**
  * FormularioPeliculaControlado
@@ -31,84 +31,22 @@ function FormularioPeliculaControlado() {
   // Estado para los errores de validación
   const [errors, setErrors] = useState({});
 
-  // Referencias para el foco en errores
-  const nombreRef = useRef(null);
-  const directorRef = useRef(null);
-  const clasificacionRef = useRef(null);
-  const notaRef = useRef(null);
-  const carteleraRef = useRef(null);
-
   /**
    * Maneja los cambios en los campos del formulario
    * @param {Event} e - Evento del input
    */
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
 
-    // Validar el campo en tiempo real
-    validateField(name, value);
-  };
-
-  /**
-   * Valida un campo individual
-   * @param {string} name - Nombre del campo
-   * @param {string} value - Valor del campo
-   */
-  const validateField = (name, value) => {
-    let error = '';
-
-    switch (name) {
-      case 'nombre':
-        if (!value.trim()) {
-          error = 'El nombre es obligatorio';
-        } else if (value.trim().length < 5) {
-          error = 'El nombre debe tener al menos 5 caracteres';
-        }
-        break;
-
-      case 'director':
-        if (!value.trim()) {
-          error = 'El director es obligatorio';
-        } else if (value.trim().length < 5) {
-          error = 'El nombre del director debe tener al menos 5 caracteres';
-        }
-        break;
-
-      case 'clasificacion':
-        if (!value.trim()) {
-          error = 'La clasificación es obligatoria';
-        }
-        break;
-
-      case 'nota':
-        const nota = Number(value);
-        if (!value) {
-          error = 'La nota es obligatoria';
-        } else if (isNaN(nota) || nota < 1 || nota > 10) {
-          error = 'La nota debe ser un valor entre 1 y 10';
-        }
-        break;
-
-      case 'cartelera':
-        if (!value.trim()) {
-          error = 'La URL de la cartelera es obligatoria';
-        } else if (!value.startsWith('http://') && !value.startsWith('https://')) {
-          error = 'La URL debe comenzar con http:// o https://';
-        }
-        break;
-
-      default:
-        break;
+    // validación ligera en tiempo real (según teoría)
+    if (name === 'nombre' && value.trim().length > 0 && value.trim().length < 5) {
+      setErrors(prev => ({ ...prev, nombre: 'El nombre debe tener al menos 5 caracteres' }));
+    } else if (name === 'director' && value.trim().length > 0 && value.trim().length < 5) {
+      setErrors(prev => ({ ...prev, director: 'El nombre del director debe tener al menos 5 caracteres' }));
+    } else {
+      setErrors(prev => ({ ...prev, [name]: '' }));
     }
-
-    setErrors(prev => ({
-      ...prev,
-      [name]: error
-    }));
   };
 
   /**
@@ -118,54 +56,23 @@ function FormularioPeliculaControlado() {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.nombre.trim()) {
-      newErrors.nombre = 'El nombre es obligatorio';
-    } else if (formData.nombre.trim().length < 5) {
-      newErrors.nombre = 'El nombre debe tener al menos 5 caracteres';
-    }
+    if (!formData.nombre.trim()) newErrors.nombre = 'El nombre es obligatorio';
+    else if (formData.nombre.trim().length < 5) newErrors.nombre = 'El nombre debe tener al menos 5 caracteres';
 
-    if (!formData.director.trim()) {
-      newErrors.director = 'El director es obligatorio';
-    } else if (formData.director.trim().length < 5) {
-      newErrors.director = 'El nombre del director debe tener al menos 5 caracteres';
-    }
+    if (!formData.director.trim()) newErrors.director = 'El director es obligatorio';
+    else if (formData.director.trim().length < 5) newErrors.director = 'El nombre del director debe tener al menos 5 caracteres';
 
-    if (!formData.clasificacion.trim()) {
-      newErrors.clasificacion = 'La clasificación es obligatoria';
-    }
+    if (!formData.clasificacion.trim()) newErrors.clasificacion = 'La clasificación es obligatoria';
 
     const nota = Number(formData.nota);
-    if (!formData.nota) {
-      newErrors.nota = 'La nota es obligatoria';
-    } else if (isNaN(nota) || nota < 1 || nota > 10) {
-      newErrors.nota = 'La nota debe ser un valor entre 1 y 10';
-    }
+    if (formData.nota === '' || formData.nota === null) newErrors.nota = 'La nota es obligatoria';
+    else if (isNaN(nota) || nota < 1 || nota > 10) newErrors.nota = 'La nota debe ser un valor entre 1 y 10';
 
-    if (!formData.cartelera.trim()) {
-      newErrors.cartelera = 'La URL de la cartelera es obligatoria';
-    } else if (!formData.cartelera.startsWith('http://') && !formData.cartelera.startsWith('https://')) {
-      newErrors.cartelera = 'La URL debe comenzar con http:// o https://';
-    }
+    if (!formData.cartelera.trim()) newErrors.cartelera = 'La URL de la cartelera es obligatoria';
+    else if (!formData.cartelera.startsWith('http://') && !formData.cartelera.startsWith('https://')) newErrors.cartelera = 'La URL debe comenzar con http:// o https://';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
-
-  /**
-   * Mueve el foco al primer campo con error
-   */
-  const focusFirstError = () => {
-    if (errors.nombre && nombreRef.current) {
-      nombreRef.current.focus();
-    } else if (errors.director && directorRef.current) {
-      directorRef.current.focus();
-    } else if (errors.clasificacion && clasificacionRef.current) {
-      clasificacionRef.current.focus();
-    } else if (errors.nota && notaRef.current) {
-      notaRef.current.focus();
-    } else if (errors.cartelera && carteleraRef.current) {
-      carteleraRef.current.focus();
-    }
   };
 
   /**
@@ -174,60 +81,39 @@ function FormularioPeliculaControlado() {
    */
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!validateForm()) return;
 
-    if (validateForm()) {
-      // Crear objeto película con los datos
-      const nuevaPelicula = {
-        id: Date.now(), // ID temporal
-        nombre: formData.nombre.trim(),
-        director: formData.director.trim(),
-        clasificacion: formData.clasificacion.trim(),
-        recaudacion: formData.recaudacion.trim() || 'No disponible',
-        nota: Number(formData.nota),
-        cartelera: formData.cartelera.trim(),
-        actores: [],
-        resumen: ''
-      };
+    // Crear objeto película con los datos
+    const nuevaPelicula = {
+      id: Date.now(), // ID temporal
+      nombre: formData.nombre.trim(),
+      director: formData.director.trim(),
+      clasificacion: formData.clasificacion.trim(),
+      recaudacion: formData.recaudacion.trim() || 'No disponible',
+      nota: Number(formData.nota),
+      cartelera: formData.cartelera.trim()
+    };
 
-      console.log('Nueva película añadida:', nuevaPelicula);
+    console.log('Nueva película (controlado):', nuevaPelicula);
 
-      // Resetear el formulario
-      setFormData({
-        nombre: '',
-        director: '',
-        clasificacion: '',
-        recaudacion: '',
-        nota: 5,
-        cartelera: ''
-      });
-      setErrors({});
-    } else {
-      // Mover foco al primer error
-      setTimeout(focusFirstError, 100);
-    }
+    // Resetear el formulario
+    setFormData({ nombre: '', director: '', clasificacion: '', recaudacion: '', nota: 5, cartelera: '' });
+    setErrors({});
   };
 
-  const hasErrors = Object.keys(errors).some(key => errors[key]);
+  // Función derivada para comprobar si el formulario está relleno correctamente
+  const isFormValid = () => {
+    // derivado para deshabilitar el botón según teoría
+    if (!formData.nombre.trim() || !formData.director.trim() || !formData.clasificacion.trim() || !String(formData.nota).trim() || !formData.cartelera.trim()) return false;
+    const nota = Number(formData.nota);
+    if (isNaN(nota) || nota < 1 || nota > 10) return false;
+    if (!formData.cartelera.startsWith('http://') && !formData.cartelera.startsWith('https://')) return false;
+    return true;
+  };
 
   return (
     <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
       <h3 className="text-2xl font-bold mb-6">Añadir Película (Controlado)</h3>
-
-      {/* Resumen de errores - aria-live region */}
-      {hasErrors && (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className="mb-6 p-4 bg-red-100 border border-red-400 rounded"
-        >
-          <p className="font-semibold text-red-800">Por favor, corrige los siguientes errores:</p>
-          <ul className="list-disc list-inside mt-2 text-red-700">
-            {Object.entries(errors).map(([field, error]) => (
-              error && <li key={field}>{error}</li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       <form onSubmit={handleSubmit} noValidate>
         {/* Campo: Nombre */}
@@ -239,14 +125,13 @@ function FormularioPeliculaControlado() {
             Nombre de la película *
           </label>
           <input
-            ref={nombreRef}
             type="text"
             id="nombre"
             name="nombre"
             value={formData.nombre}
             onChange={handleChange}
             required
-            autoComplete="off"
+            minLength={5}
             aria-invalid={!!errors.nombre}
             aria-describedby={errors.nombre ? "nombre-error" : undefined}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -270,14 +155,13 @@ function FormularioPeliculaControlado() {
             Director *
           </label>
           <input
-            ref={directorRef}
             type="text"
             id="director"
             name="director"
             value={formData.director}
             onChange={handleChange}
             required
-            autoComplete="off"
+            minLength={5}
             aria-invalid={!!errors.director}
             aria-describedby={errors.director ? "director-error" : undefined}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -301,14 +185,12 @@ function FormularioPeliculaControlado() {
             Clasificación / Género *
           </label>
           <input
-            ref={clasificacionRef}
             type="text"
             id="clasificacion"
             name="clasificacion"
             value={formData.clasificacion}
             onChange={handleChange}
             required
-            autoComplete="off"
             aria-invalid={!!errors.clasificacion}
             aria-describedby={errors.clasificacion ? "clasificacion-error" : undefined}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -353,7 +235,6 @@ function FormularioPeliculaControlado() {
             Nota (1-10) *
           </label>
           <input
-            ref={notaRef}
             type="number"
             id="nota"
             name="nota"
@@ -362,7 +243,6 @@ function FormularioPeliculaControlado() {
             required
             min="1"
             max="10"
-            step="0.1"
             aria-invalid={!!errors.nota}
             aria-describedby={errors.nota ? "nota-error" : undefined}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -385,14 +265,12 @@ function FormularioPeliculaControlado() {
             URL de la Cartelera *
           </label>
           <input
-            ref={carteleraRef}
             type="url"
             id="cartelera"
             name="cartelera"
             value={formData.cartelera}
             onChange={handleChange}
             required
-            autoComplete="url"
             aria-invalid={!!errors.cartelera}
             aria-describedby={errors.cartelera ? "cartelera-error" : undefined}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -407,15 +285,10 @@ function FormularioPeliculaControlado() {
           )}
         </div>
 
-        {/* Botón de envío */}
+        {/* Botón de envío: siempre habilitado para permitir validar al pulsar */}
         <button
           type="submit"
-          disabled={hasErrors}
-          className={`w-full py-2 px-4 rounded-md font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-            hasErrors
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500'
-          }`}
+          className="w-full py-2 px-4 rounded-md font-semibold bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
           Añadir Película
         </button>

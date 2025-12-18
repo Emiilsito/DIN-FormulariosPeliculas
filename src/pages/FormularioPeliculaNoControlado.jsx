@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 /**
  * FormularioPeliculaNoControlado
@@ -34,54 +34,22 @@ function FormularioPeliculaNoControlado() {
    */
   const validateForm = (data) => {
     const newErrors = {};
+    if (!data.nombre.trim()) newErrors.nombre = 'El nombre es obligatorio';
+    else if (data.nombre.trim().length < 5) newErrors.nombre = 'El nombre debe tener al menos 5 caracteres';
 
-    if (!data.nombre.trim()) {
-      newErrors.nombre = 'El nombre es obligatorio';
-    } else if (data.nombre.trim().length < 5) {
-      newErrors.nombre = 'El nombre debe tener al menos 5 caracteres';
-    }
+    if (!data.director.trim()) newErrors.director = 'El director es obligatorio';
+    else if (data.director.trim().length < 5) newErrors.director = 'El nombre del director debe tener al menos 5 caracteres';
 
-    if (!data.director.trim()) {
-      newErrors.director = 'El director es obligatorio';
-    } else if (data.director.trim().length < 5) {
-      newErrors.director = 'El nombre del director debe tener al menos 5 caracteres';
-    }
-
-    if (!data.clasificacion.trim()) {
-      newErrors.clasificacion = 'La clasificación es obligatoria';
-    }
+    if (!data.clasificacion.trim()) newErrors.clasificacion = 'La clasificación es obligatoria';
 
     const nota = Number(data.nota);
-    if (!data.nota) {
-      newErrors.nota = 'La nota es obligatoria';
-    } else if (isNaN(nota) || nota < 1 || nota > 10) {
-      newErrors.nota = 'La nota debe ser un valor entre 1 y 10';
-    }
+    if (data.nota === '' || data.nota === null) newErrors.nota = 'La nota es obligatoria';
+    else if (isNaN(nota) || nota < 1 || nota > 10) newErrors.nota = 'La nota debe ser un valor entre 1 y 10';
 
-    if (!data.cartelera.trim()) {
-      newErrors.cartelera = 'La URL de la cartelera es obligatoria';
-    } else if (!data.cartelera.startsWith('http://') && !data.cartelera.startsWith('https://')) {
-      newErrors.cartelera = 'La URL debe comenzar con http:// o https://';
-    }
+    if (!data.cartelera.trim()) newErrors.cartelera = 'La URL de la cartelera es obligatoria';
+    else if (!data.cartelera.startsWith('http://') && !data.cartelera.startsWith('https://')) newErrors.cartelera = 'La URL debe comenzar con http:// o https://';
 
     return newErrors;
-  };
-
-  /**
-   * Mueve el foco al primer campo con error
-   */
-  const focusFirstError = () => {
-    if (errors.nombre && nombreRef.current) {
-      nombreRef.current.focus();
-    } else if (errors.director && directorRef.current) {
-      directorRef.current.focus();
-    } else if (errors.clasificacion && clasificacionRef.current) {
-      clasificacionRef.current.focus();
-    } else if (errors.nota && notaRef.current) {
-      notaRef.current.focus();
-    } else if (errors.cartelera && carteleraRef.current) {
-      carteleraRef.current.focus();
-    }
   };
 
   /**
@@ -92,67 +60,43 @@ function FormularioPeliculaNoControlado() {
     e.preventDefault();
 
     // Leer valores de las referencias
-    const formData = {
-      nombre: nombreRef.current.value,
-      director: directorRef.current.value,
-      clasificacion: clasificacionRef.current.value,
-      recaudacion: recaudacionRef.current.value,
-      nota: notaRef.current.value,
-      cartelera: carteleraRef.current.value
+    const data = {
+      nombre: nombreRef.current.value || '',
+      director: directorRef.current.value || '',
+      clasificacion: clasificacionRef.current.value || '',
+      recaudacion: recaudacionRef.current.value || '',
+      nota: notaRef.current.value || '',
+      cartelera: carteleraRef.current.value || ''
     };
 
     // Validar
-    const validationErrors = validateForm(formData);
+    const validationErrors = validateForm(data);
     setErrors(validationErrors);
 
-    // Si hay errores, mover foco al primero
-    if (Object.keys(validationErrors).length > 0) {
-      setTimeout(focusFirstError, 100);
-      return;
-    }
+    // Si hay errores, detener submission
+    if (Object.keys(validationErrors).length > 0) return;
 
     // Si todo es válido, crear la película
     const nuevaPelicula = {
       id: Date.now(),
-      nombre: formData.nombre.trim(),
-      director: formData.director.trim(),
-      clasificacion: formData.clasificacion.trim(),
-      recaudacion: formData.recaudacion.trim() || 'No disponible',
-      nota: Number(formData.nota),
-      cartelera: formData.cartelera.trim(),
-      actores: [],
-      resumen: ''
+      nombre: data.nombre.trim(),
+      director: data.director.trim(),
+      clasificacion: data.clasificacion.trim(),
+      recaudacion: data.recaudacion.trim() || 'No disponible',
+      nota: Number(data.nota),
+      cartelera: data.cartelera.trim()
     };
 
-    console.log('Nueva película añadida (No Controlado):', nuevaPelicula);
+    console.log('Nueva película (no controlado):', nuevaPelicula);
 
     // Resetear el formulario
     e.target.reset();
     setErrors({});
   };
 
-  const hasErrors = Object.keys(errors).some(key => errors[key]);
-
   return (
     <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
       <h3 className="text-2xl font-bold mb-6">Añadir Película (No Controlado)</h3>
-
-      {/* Resumen de errores - aria-live region */}
-      {hasErrors && (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className="mb-6 p-4 bg-red-100 border border-red-400 rounded"
-        >
-          <p className="font-semibold text-red-800">Por favor, corrige los siguientes errores:</p>
-          <ul className="list-disc list-inside mt-2 text-red-700">
-            {Object.entries(errors).map(([field, error]) => (
-              error && <li key={field}>{error}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <form onSubmit={handleSubmit} noValidate>
         {/* Campo: Nombre */}
         <div className="mb-4">
@@ -163,21 +107,18 @@ function FormularioPeliculaNoControlado() {
             Nombre de la película *
           </label>
           <input
-            ref={nombreRef}
-            type="text"
             id="nombre-nc"
             name="nombre"
+            type="text"
+            ref={nombreRef}
             required
-            autoComplete="off"
             aria-invalid={!!errors.nombre}
             aria-describedby={errors.nombre ? "nombre-nc-error" : undefined}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              errors.nombre ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Ejemplo: El sexto sentido"
           />
           {errors.nombre && (
-            <p id="nombre-nc-error" className="mt-1 text-sm text-red-600">
+            <p className="mt-1 text-sm text-red-600" id="nombre-nc-error">
               {errors.nombre}
             </p>
           )}
@@ -192,21 +133,18 @@ function FormularioPeliculaNoControlado() {
             Director *
           </label>
           <input
-            ref={directorRef}
-            type="text"
             id="director-nc"
             name="director"
+            type="text"
+            ref={directorRef}
             required
-            autoComplete="off"
             aria-invalid={!!errors.director}
             aria-describedby={errors.director ? "director-nc-error" : undefined}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              errors.director ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Ejemplo: M. Night Shyamalan"
           />
           {errors.director && (
-            <p id="director-nc-error" className="mt-1 text-sm text-red-600">
+            <p className="mt-1 text-sm text-red-600" id="director-nc-error">
               {errors.director}
             </p>
           )}
@@ -221,21 +159,18 @@ function FormularioPeliculaNoControlado() {
             Clasificación / Género *
           </label>
           <input
-            ref={clasificacionRef}
-            type="text"
             id="clasificacion-nc"
             name="clasificacion"
+            type="text"
+            ref={clasificacionRef}
             required
-            autoComplete="off"
             aria-invalid={!!errors.clasificacion}
             aria-describedby={errors.clasificacion ? "clasificacion-nc-error" : undefined}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              errors.clasificacion ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Ejemplo: Drama / Suspense"
           />
           {errors.clasificacion && (
-            <p id="clasificacion-nc-error" className="mt-1 text-sm text-red-600">
+            <p className="mt-1 text-sm text-red-600" id="clasificacion-nc-error">
               {errors.clasificacion}
             </p>
           )}
@@ -250,15 +185,13 @@ function FormularioPeliculaNoControlado() {
             Recaudación
           </label>
           <input
-            ref={recaudacionRef}
-            type="text"
             id="recaudacion-nc"
             name="recaudacion"
-            autoComplete="off"
+            type="text"
+            ref={recaudacionRef}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Ejemplo: $672 millones"
           />
-          <p className="mt-1 text-xs text-gray-500">Campo opcional</p>
         </div>
 
         {/* Campo: Nota */}
@@ -270,23 +203,21 @@ function FormularioPeliculaNoControlado() {
             Nota (1-10) *
           </label>
           <input
-            ref={notaRef}
-            type="number"
             id="nota-nc"
             name="nota"
+            type="number"
             defaultValue={5}
+            ref={notaRef}
             required
+            aria-invalid={!!errors.nota}
+            aria-describedby={errors.nota ? "nota-nc-error" : undefined}
             min="1"
             max="10"
             step="0.1"
-            aria-invalid={!!errors.nota}
-            aria-describedby={errors.nota ? "nota-nc-error" : undefined}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              errors.nota ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           {errors.nota && (
-            <p id="nota-nc-error" className="mt-1 text-sm text-red-600">
+            <p className="mt-1 text-sm text-red-600" id="nota-nc-error">
               {errors.nota}
             </p>
           )}
@@ -301,21 +232,18 @@ function FormularioPeliculaNoControlado() {
             URL de la Cartelera *
           </label>
           <input
-            ref={carteleraRef}
-            type="url"
             id="cartelera-nc"
             name="cartelera"
+            type="url"
+            ref={carteleraRef}
             required
-            autoComplete="url"
             aria-invalid={!!errors.cartelera}
             aria-describedby={errors.cartelera ? "cartelera-nc-error" : undefined}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              errors.cartelera ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="https://ejemplo.com/imagen.jpg"
           />
           {errors.cartelera && (
-            <p id="cartelera-nc-error" className="mt-1 text-sm text-red-600">
+            <p className="mt-1 text-sm text-red-600" id="cartelera-nc-error">
               {errors.cartelera}
             </p>
           )}
@@ -334,3 +262,4 @@ function FormularioPeliculaNoControlado() {
 }
 
 export default FormularioPeliculaNoControlado;
+export { FormularioPeliculaNoControlado };
